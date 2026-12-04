@@ -1,0 +1,12 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+sqlalchemy>=2,<3
+alembic>=1.14,<2
+argon2-cffi>=23,<26
+reportlab>=4,<6
+psutil>=6,<8
+watchdog>=6,<8
+httpx>=0.28,<1
+pydantic-settings>=2,<3
+psycopg[binary]>=3,<4
+pytest>=8,<10
