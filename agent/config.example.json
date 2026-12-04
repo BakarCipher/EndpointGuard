@@ -1,0 +1,16 @@
+{
+  "server": "https://endpointguard.example.com",
+  "state_dir": "agent-state",
+  "interval_seconds": 30,
+  "watch_directories": [],
+  "exclusions": ["*.tmp", "*.swp"],
+  "collect_os_logs": false,
+  "unexpected_privileged_names": [],
+  "unexpected_outbound_ports": [],
+  "max_processes": 250,
+  "max_connections": 100,
+  "max_buffer_events": 10000,
+  "max_watch_files": 5000,
+  "max_hash_bytes": 10485760,
+  "allow_local_http": false
+}
