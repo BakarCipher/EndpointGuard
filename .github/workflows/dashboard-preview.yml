@@ -1,0 +1,95 @@
+name: EndpointGuard Dashboard Preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      APP_ENV: development
+      DATABASE_URL: sqlite:///./preview.db
+      PUBLIC_URL: http://localhost:5173
+      API_PORT: "8000"
+      API_PROXY_TARGET: http://127.0.0.1:8000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock.txt
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Configure isolated environment
+        run: cp .env.example .env
+
+      - name: Initialize database
+        run: python run.py migrate
+
+      - name: Install Playwright
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start application and capture preview
+        run: |
+          python run.py backend > backend.log 2>&1 &
+          npm run dev -- --host localhost --port 5173 --strictPort > frontend.log 2>&1 &
+
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5173/ > /dev/null && curl -fsS http://127.0.0.1:8000/docs > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://localhost:5173/ > /dev/null
+          curl -fsS http://127.0.0.1:8000/docs > /dev/null
+
+          mkdir -p screenshots
+
+          python -m playwright screenshot \
+            --browser chromium \
+            --viewport-size "1920,1080" \
+            --wait-for-timeout 5000 \
+            http://localhost:5173/ \
+            screenshots/application-preview.png
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: EndpointGuard-Preview
+          path: screenshots/application-preview.png
+
+      - name: Upload diagnostic logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EndpointGuard-Diagnostics
+          path: |
+            backend.log
+            frontend.log
+          if-no-files-found: ignore
