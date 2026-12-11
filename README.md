@@ -29,6 +29,16 @@ A defensive EDR mini system: a FastAPI modular monolith, React security console 
 
 `backend/database.py` defines users, sessions, one-use tokens, endpoints, events, rules, alerts, notes, indicators, reports, settings and audit records. Event kinds normalize process, network, heartbeat, file, authentication and system observations into an indexed event store. Alert records hold investigation state; notes and evidence references link the investigation. File baselines remain in the agent's local SQLite database. This avoids storing file contents centrally.
 
+## 🖥️ Application Preview
+
+![BakarCipher EndpointGuard Application Preview](./application-preview.png)
+
+**Monitor. Detect. Investigate. Protect.**
+
+*Endpoint Detection and Response Platform.*
+
+---
+
 ## Local setup — Windows
 
 Python 3.12+ and Node 22.12+ recommended. Open PowerShell in the repository.
